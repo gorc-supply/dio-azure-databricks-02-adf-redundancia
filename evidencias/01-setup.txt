@@ -1,0 +1,35 @@
+# 2026-11-30T01:07:13Z | gerado por 01_setup.sh | saída sanitizada
+== Assinatura
+Nome                  Estado    Oferta                LimiteDeGastos
+--------------------  --------  --------------------  ----------------
+Azure subscription 1  Enabled   FreeTrial_2014-09-01  On
+
+== Providers
+Microsoft.DataFactory        Registered
+Microsoft.Storage            Registered
+Microsoft.Sql                Registered
+Microsoft.KeyVault           Registered
+Microsoft.Insights           Registered
+Microsoft.AlertsManagement   Registered
+Microsoft.Consumption        Registered
+
+== Extensão datafactory do Azure CLI
+Extensao     Versao
+-----------  --------
+datafactory  1.0.4
+
+== Azure SQL: capacidade por região (Brazil South é recusada nesta assinatura, ver ADR-001)
+brazilsouth    Visible
+centralus      Available
+
+== Nomes deste desafio
+grupo            rg-dio-dbx-dev-brs-002
+adf              adf-dio-dbx-dev-brs-002
+ir               shir-erp-almoxarifado
+storage          stdiodbxdevbrs002
+keyvault         kv-dio-dbx-dev-brs-002
+sql-servidor     sql-dio-dbx-dev-cus-002
+sql-banco        sqldb-dio-dbx-dev-cus-002
+action-group     ag-dio-dbx-dev-glb-002
+alerta           alert-adf-falhas-dio-dbx-dev-brs-002
+budget           budget-dio-dbx-dev-brs-002

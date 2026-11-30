@@ -1,0 +1,20 @@
+# 2026-11-30T01:08:55Z | gerado por 02_deploy_infra.sh | saída sanitizada
+Mudanca    Recurso
+---------  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Consumption/budgets/budget-dio-dbx-dev-brs-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.DataFactory/factories/adf-dio-dbx-dev-brs-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.DataFactory/factories/adf-dio-dbx-dev-brs-002/integrationRuntimes/shir-erp-almoxarifado
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Insights/actionGroups/ag-dio-dbx-dev-glb-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Insights/metricAlerts/alert-adf-falhas-dio-dbx-dev-brs-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.KeyVault/vaults/kv-dio-dbx-dev-brs-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.KeyVault/vaults/kv-dio-dbx-dev-brs-002/providers/Microsoft.Authorization/roleAssignments/<guid>
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.KeyVault/vaults/kv-dio-dbx-dev-brs-002/providers/Microsoft.Authorization/roleAssignments/<guid>
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Sql/servers/sql-dio-dbx-dev-cus-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Sql/servers/sql-dio-dbx-dev-cus-002/databases/sqldb-dio-dbx-dev-cus-002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Sql/servers/sql-dio-dbx-dev-cus-002/firewallRules/AllowAllWindowsAzureIps
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Storage/storageAccounts/stdiodbxdevbrs002
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Storage/storageAccounts/stdiodbxdevbrs002/blobServices/default
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Storage/storageAccounts/stdiodbxdevbrs002/blobServices/default/containers/bronze
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Storage/storageAccounts/stdiodbxdevbrs002/blobServices/default/containers/raw
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Storage/storageAccounts/stdiodbxdevbrs002/providers/Microsoft.Authorization/roleAssignments/<guid>
+Create     /subscriptions/<subscription-id>/resourceGroups/rg-dio-dbx-dev-brs-002/providers/Microsoft.Storage/storageAccounts/stdiodbxdevbrs002/providers/Microsoft.Authorization/roleAssignments/<guid>

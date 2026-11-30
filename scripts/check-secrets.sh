@@ -10,7 +10,9 @@ EMAIL='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 TENANT='[A-Za-z0-9-]+\.onmicrosoft\.com'
 TOKEN='(gh[pousr]_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|AccountKey=|SharedAccessSignature=|sig=[A-Za-z0-9%]{20,})'
 # Exceções legítimas: placeholder zerado/mascarado e o e-mail genérico da atribuição de commit.
-ALLOW='(00000000-0000-0000-0000-000000000000|xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx|noreply@anthropic\.com|usuario@\*\*\*\*)'
+# Também liberados: IDs das funções INTERNAS do Azure (iguais em todo tenant, documentados no Microsoft Learn):
+# Storage Blob Data Contributor/Reader, Key Vault Secrets User/Officer.
+ALLOW='(ba92f5b4-2d11-453d-a403-e96b0029c9fe|2a2b9908-6ea1-4ae2-8e65-a410df84e7d1|4633458b-17de-408a-b874-0445c86b69e6|b86a8fe4-44ce-4948-aee5-eccb2c155cd7|00000000-0000-0000-0000-000000000000|xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx|noreply@anthropic\.com|usuario@\*\*\*\*)'
 
 found=0
 check() {

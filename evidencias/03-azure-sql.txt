@@ -1,0 +1,19 @@
+# 2026-11-30T01:14:15Z | gerado por 03_azure_sql.sh | saída sanitizada
+== 01_schema_etl.sql
+Schema etl pronto.
+
+== 02_seed_controle.sql
+IdTabela SchemaOrigem TabelaOrigem NomeBronze ColunaParticao Ativa Ordem ColunasMapeadas
+-------- ------------ ------------ ---------- -------------- ----- ----- ---------------
+2 dbo Materiais materiais IdMaterial 1 1 11
+1 dbo Fornecedores fornecedores IdFornecedor 1 2 9
+4 dbo PedidosCompra pedidos_compra IdPedidoItem 1 3 13
+3 dbo MovimentosEstoque movimentos_estoque IdMovimento 1 4 10
+
+
+== 03_permissoes_adf.sql
+usuario tipo permissao escopo schema_
+------- ---- --------- ------ -------
+adf-dio-dbx-dev-brs-002 EXTERNAL_USER EXECUTE SCHEMA etl
+adf-dio-dbx-dev-brs-002 EXTERNAL_USER SELECT SCHEMA etl
+

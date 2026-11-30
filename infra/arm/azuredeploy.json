@@ -1,0 +1,277 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "descricao": "DIO Azure Databricks - Desafio 2: ADF + Self-hosted IR + ADLS Gen2 (raw/bronze) + Azure SQL gratuito (controle/log, Entra-only) + Key Vault (RBAC) + alerta de falha + budget do grupo.",
+    "nomenclatura": "docs/nomenclatura.md",
+    "apiVersions": "docs/decisions/ADR-002-decisoes-tecnicas.md"
+  },
+  "parameters": {
+    "location": { "type": "string", "defaultValue": "brazilsouth", "metadata": { "description": "Região de ADF, Storage, Key Vault (ADR-001)." } },
+    "sqlLocation": { "type": "string", "defaultValue": "centralus", "metadata": { "description": "Região do Azure SQL: Brazil South recusa servidor SQL nesta assinatura (ADR-001)." } },
+    "factoryName": { "type": "string", "defaultValue": "adf-dio-dbx-dev-brs-002" },
+    "integrationRuntimeName": { "type": "string", "defaultValue": "shir-erp-almoxarifado" },
+    "storageAccountName": { "type": "string", "defaultValue": "stdiodbxdevbrs002", "minLength": 3, "maxLength": 24 },
+    "containers": { "type": "array", "defaultValue": [ "raw", "bronze" ] },
+    "keyVaultName": { "type": "string", "defaultValue": "kv-dio-dbx-dev-brs-002", "maxLength": 24 },
+    "sqlServerName": { "type": "string", "defaultValue": "sql-dio-dbx-dev-cus-002" },
+    "sqlDatabaseName": { "type": "string", "defaultValue": "sqldb-dio-dbx-dev-cus-002" },
+    "sqlAdminLogin": { "type": "string", "metadata": { "description": "UPN da conta Entra que será admin do servidor (só no *.parameters.local.json)." } },
+    "sqlAdminObjectId": { "type": "string", "metadata": { "description": "Object ID dessa conta. Também recebe Key Vault Secrets Officer e Storage Blob Data Reader." } },
+    "actionGroupName": { "type": "string", "defaultValue": "ag-dio-dbx-dev-glb-002" },
+    "actionGroupShortName": { "type": "string", "defaultValue": "ag-diodbx2", "maxLength": 12 },
+    "alertEmail": { "type": "string", "metadata": { "description": "E-mail do Action Group e do budget (só no *.parameters.local.json)." } },
+    "alertName": { "type": "string", "defaultValue": "alert-adf-falhas-dio-dbx-dev-brs-002" },
+    "budgetName": { "type": "string", "defaultValue": "budget-dio-dbx-dev-brs-002" },
+    "budgetAmount": { "type": "int", "defaultValue": 15 },
+    "budgetStartDate": { "type": "string", "defaultValue": "[utcNow('yyyy-MM-01')]", "metadata": { "description": "Primeiro dia do mês (exigência da API de budgets)." } },
+    "tags": { "type": "object" }
+  },
+  "variables": {
+    "roles": {
+      "storageBlobDataContributor": "ba92f5b4-2d11-453d-a403-e96b0029c9fe",
+      "storageBlobDataReader": "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1",
+      "keyVaultSecretsUser": "4633458b-17de-408a-b874-0445c86b69e6",
+      "keyVaultSecretsOfficer": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7"
+    },
+    "factoryId": "[resourceId('Microsoft.DataFactory/factories', parameters('factoryName'))]",
+    "storageId": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]",
+    "keyVaultId": "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "[parameters('storageAccountName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "StorageV2",
+      "sku": { "name": "Standard_LRS" },
+      "properties": {
+        "accessTier": "Hot",
+        "isHnsEnabled": true,
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "allowSharedKeyAccess": false,
+        "defaultToOAuthAuthentication": true,
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices",
+      "apiVersion": "2023-05-01",
+      "name": "[format('{0}/default', parameters('storageAccountName'))]",
+      "dependsOn": [ "[variables('storageId')]" ],
+      "properties": {}
+    },
+    {
+      "copy": { "name": "containersLoop", "count": "[length(parameters('containers'))]" },
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2023-05-01",
+      "name": "[format('{0}/default/{1}', parameters('storageAccountName'), parameters('containers')[copyIndex()])]",
+      "dependsOn": [ "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]" ],
+      "properties": { "publicAccess": "None" }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories",
+      "apiVersion": "2018-06-01",
+      "name": "[parameters('factoryName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "identity": { "type": "SystemAssigned" },
+      "properties": { "publicNetworkAccess": "Enabled" }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/integrationRuntimes",
+      "apiVersion": "2018-06-01",
+      "name": "[format('{0}/{1}', parameters('factoryName'), parameters('integrationRuntimeName'))]",
+      "dependsOn": [ "[variables('factoryId')]" ],
+      "properties": {
+        "type": "SelfHosted",
+        "description": "Self-hosted IR no PC que simula o ambiente on-premises (SQL Server Express do ERP de almoxarifado)."
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "name": "[parameters('keyVaultName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "tenantId": "[subscription().tenantId]",
+        "sku": { "family": "A", "name": "standard" },
+        "enableRbacAuthorization": true,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 7,
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(variables('storageId'), variables('factoryId'), variables('roles').storageBlobDataContributor)]",
+      "scope": "[format('Microsoft.Storage/storageAccounts/{0}', parameters('storageAccountName'))]",
+      "dependsOn": [ "[variables('storageId')]", "[variables('factoryId')]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles').storageBlobDataContributor)]",
+        "principalId": "[reference(variables('factoryId'), '2018-06-01', 'full').identity.principalId]",
+        "principalType": "ServicePrincipal",
+        "description": "ADF (identidade gerenciada) lê e grava raw/bronze"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(variables('storageId'), parameters('sqlAdminObjectId'), variables('roles').storageBlobDataReader)]",
+      "scope": "[format('Microsoft.Storage/storageAccounts/{0}', parameters('storageAccountName'))]",
+      "dependsOn": [ "[variables('storageId')]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles').storageBlobDataReader)]",
+        "principalId": "[parameters('sqlAdminObjectId')]",
+        "principalType": "User",
+        "description": "Eu, para conferir os arquivos do lake (a chave compartilhada da conta está desligada)"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(variables('keyVaultId'), variables('factoryId'), variables('roles').keyVaultSecretsUser)]",
+      "scope": "[format('Microsoft.KeyVault/vaults/{0}', parameters('keyVaultName'))]",
+      "dependsOn": [ "[variables('keyVaultId')]", "[variables('factoryId')]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles').keyVaultSecretsUser)]",
+        "principalId": "[reference(variables('factoryId'), '2018-06-01', 'full').identity.principalId]",
+        "principalType": "ServicePrincipal",
+        "description": "ADF (identidade gerenciada) só lê segredos"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(variables('keyVaultId'), parameters('sqlAdminObjectId'), variables('roles').keyVaultSecretsOfficer)]",
+      "scope": "[format('Microsoft.KeyVault/vaults/{0}', parameters('keyVaultName'))]",
+      "dependsOn": [ "[variables('keyVaultId')]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles').keyVaultSecretsOfficer)]",
+        "principalId": "[parameters('sqlAdminObjectId')]",
+        "principalType": "User",
+        "description": "Eu, para gravar/rotacionar a senha do login de leitura do SQL local"
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers",
+      "apiVersion": "2023-08-01",
+      "name": "[parameters('sqlServerName')]",
+      "location": "[parameters('sqlLocation')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "version": "12.0",
+        "minimalTlsVersion": "1.2",
+        "publicNetworkAccess": "Enabled",
+        "administrators": {
+          "administratorType": "ActiveDirectory",
+          "principalType": "User",
+          "login": "[parameters('sqlAdminLogin')]",
+          "sid": "[parameters('sqlAdminObjectId')]",
+          "tenantId": "[subscription().tenantId]",
+          "azureADOnlyAuthentication": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers/firewallRules",
+      "apiVersion": "2023-08-01",
+      "name": "[format('{0}/{1}', parameters('sqlServerName'), 'AllowAllWindowsAzureIps')]",
+      "dependsOn": [ "[resourceId('Microsoft.Sql/servers', parameters('sqlServerName'))]" ],
+      "properties": { "startIpAddress": "0.0.0.0", "endIpAddress": "0.0.0.0" }
+    },
+    {
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01",
+      "name": "[format('{0}/{1}', parameters('sqlServerName'), parameters('sqlDatabaseName'))]",
+      "location": "[parameters('sqlLocation')]",
+      "tags": "[parameters('tags')]",
+      "dependsOn": [ "[resourceId('Microsoft.Sql/servers', parameters('sqlServerName'))]" ],
+      "sku": { "name": "GP_S_Gen5", "tier": "GeneralPurpose", "family": "Gen5", "capacity": 2 },
+      "properties": {
+        "createMode": "Default",
+        "maxSizeBytes": 34359738368,
+        "requestedBackupStorageRedundancy": "Local",
+        "useFreeLimit": true,
+        "freeLimitExhaustionBehavior": "AutoPause"
+      }
+    },
+    {
+      "type": "Microsoft.Insights/actionGroups",
+      "apiVersion": "2023-01-01",
+      "name": "[parameters('actionGroupName')]",
+      "location": "global",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "groupShortName": "[parameters('actionGroupShortName')]",
+        "enabled": true,
+        "emailReceivers": [
+          { "name": "email-dono", "emailAddress": "[parameters('alertEmail')]", "useCommonAlertSchema": true }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Insights/metricAlerts",
+      "apiVersion": "2018-03-01",
+      "name": "[parameters('alertName')]",
+      "location": "global",
+      "tags": "[parameters('tags')]",
+      "dependsOn": [ "[variables('factoryId')]", "[resourceId('Microsoft.Insights/actionGroups', parameters('actionGroupName'))]" ],
+      "properties": {
+        "description": "Dispara quando qualquer execução de pipeline do ADF do Desafio 2 falha (inclusive a falha proposital de divergência de contagem).",
+        "severity": 2,
+        "enabled": true,
+        "scopes": [ "[variables('factoryId')]" ],
+        "evaluationFrequency": "PT1M",
+        "windowSize": "PT5M",
+        "targetResourceType": "Microsoft.DataFactory/factories",
+        "targetResourceRegion": "[parameters('location')]",
+        "autoMitigate": true,
+        "criteria": {
+          "odata.type": "Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria",
+          "allOf": [
+            {
+              "criterionType": "StaticThresholdCriterion",
+              "name": "FalhasDePipeline",
+              "metricNamespace": "Microsoft.DataFactory/factories",
+              "metricName": "PipelineFailedRuns",
+              "operator": "GreaterThan",
+              "threshold": 0,
+              "timeAggregation": "Total"
+            }
+          ]
+        },
+        "actions": [ { "actionGroupId": "[resourceId('Microsoft.Insights/actionGroups', parameters('actionGroupName'))]" } ]
+      }
+    },
+    {
+      "type": "Microsoft.Consumption/budgets",
+      "apiVersion": "2024-08-01",
+      "name": "[parameters('budgetName')]",
+      "dependsOn": [ "[resourceId('Microsoft.Insights/actionGroups', parameters('actionGroupName'))]" ],
+      "properties": {
+        "category": "Cost",
+        "amount": "[parameters('budgetAmount')]",
+        "timeGrain": "Monthly",
+        "timePeriod": { "startDate": "[parameters('budgetStartDate')]" },
+        "notifications": {
+          "real-50": { "enabled": true, "operator": "GreaterThanOrEqualTo", "threshold": 50, "thresholdType": "Actual", "contactEmails": [ "[parameters('alertEmail')]" ], "contactGroups": [ "[resourceId('Microsoft.Insights/actionGroups', parameters('actionGroupName'))]" ] },
+          "real-80": { "enabled": true, "operator": "GreaterThanOrEqualTo", "threshold": 80, "thresholdType": "Actual", "contactEmails": [ "[parameters('alertEmail')]" ], "contactGroups": [ "[resourceId('Microsoft.Insights/actionGroups', parameters('actionGroupName'))]" ] },
+          "previsto-100": { "enabled": true, "operator": "GreaterThanOrEqualTo", "threshold": 100, "thresholdType": "Forecasted", "contactEmails": [ "[parameters('alertEmail')]" ], "contactGroups": [ "[resourceId('Microsoft.Insights/actionGroups', parameters('actionGroupName'))]" ] }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "factoryPrincipalId": { "type": "string", "value": "[reference(variables('factoryId'), '2018-06-01', 'full').identity.principalId]" },
+    "dfsEndpoint": { "type": "string", "value": "[reference(variables('storageId'), '2023-05-01').primaryEndpoints.dfs]" },
+    "keyVaultUri": { "type": "string", "value": "[reference(variables('keyVaultId'), '2023-07-01').vaultUri]" },
+    "sqlServerFqdn": { "type": "string", "value": "[reference(resourceId('Microsoft.Sql/servers', parameters('sqlServerName')), '2023-08-01').fullyQualifiedDomainName]" }
+  }
+}

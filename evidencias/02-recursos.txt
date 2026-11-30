@@ -1,0 +1,27 @@
+# 2026-11-30T01:11:59Z | gerado por 02_deploy_infra.sh | saída sanitizada
+== Recursos do grupo
+Nome                                               Tipo                               Local
+-------------------------------------------------  ---------------------------------  -----------
+adf-dio-dbx-dev-brs-002                            Microsoft.DataFactory/factories    brazilsouth
+sql-dio-dbx-dev-cus-002                            Microsoft.Sql/servers              centralus
+ag-dio-dbx-dev-glb-002                             Microsoft.Insights/actiongroups    global
+kv-dio-dbx-dev-brs-002                             Microsoft.KeyVault/vaults          brazilsouth
+stdiodbxdevbrs002                                  Microsoft.Storage/storageAccounts  brazilsouth
+alert-adf-falhas-dio-dbx-dev-brs-002               Microsoft.Insights/metricalerts    global
+sql-dio-dbx-dev-cus-002/master                     Microsoft.Sql/servers/databases    centralus
+sql-dio-dbx-dev-cus-002/sqldb-dio-dbx-dev-cus-002  Microsoft.Sql/servers/databases    centralus
+
+== Azure SQL: oferta gratuita
+Banco                      Sku          UseFreeLimit    AoEsgotar    RedundanciaBackup    Estado
+-------------------------  -----------  --------------  -----------  -------------------  --------
+sqldb-dio-dbx-dev-cus-002  GP_S_Gen5_2  True            AutoPause    Local                Online
+
+== Azure SQL: autenticação só pelo Microsoft Entra
+EntraOnly
+-----------
+True
+
+== Storage
+Nome               Sku           Camada    Hns    ChaveCompartilhada    Tls
+-----------------  ------------  --------  -----  --------------------  ------
+stdiodbxdevbrs002  Standard_LRS  Hot       True   False                 TLS1_2

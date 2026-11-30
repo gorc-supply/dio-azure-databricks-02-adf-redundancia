@@ -1,0 +1,5 @@
+# 2026-11-30T01:14:25Z | gerado por 03_azure_sql.sh | saída sanitizada
+Regras de firewall que sobraram no servidor sql-dio-dbx-dev-cus-002 (a temporária não pode aparecer):
+Regra                    Inicio    Fim
+-----------------------  --------  -------
+AllowAllWindowsAzureIps  0.0.0.0   0.0.0.0

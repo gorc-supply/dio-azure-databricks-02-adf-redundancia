@@ -1,0 +1,23 @@
+# 2026-11-30T01:09:17Z | gerado por 02_deploy_infra.sh | saída sanitizada
+{
+  "duracao": "PT2M30.98125S",
+  "estado": "Succeeded",
+  "saidas": {
+    "dfsEndpoint": {
+      "type": "String",
+      "value": "https://stdiodbxdevbrs002.dfs.core.windows.net/"
+    },
+    "factoryPrincipalId": {
+      "type": "String",
+      "value": "<guid>"
+    },
+    "keyVaultUri": {
+      "type": "String",
+      "value": "https://kv-dio-dbx-dev-brs-002.vault.azure.net/"
+    },
+    "sqlServerFqdn": {
+      "type": "String",
+      "value": "sql-dio-dbx-dev-cus-002.database.windows.net"
+    }
+  }
+}
