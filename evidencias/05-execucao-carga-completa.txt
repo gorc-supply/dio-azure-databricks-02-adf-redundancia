@@ -1,12 +1,12 @@
 # 2026-11-30T01:32:39Z | gerado por 05_run_pipeline.sh | saída sanitizada
 Rótulo: carga-completa | pipeline: pl_master | parâmetros: {} | status: Succeeded
-Pipeline    Status     DuracaoSeg    Mensagem
+Pipeline    Status     DuracaoMs     Mensagem
 ----------  ---------  ------------  ----------
 pl_master   Succeeded  197950
-Pipeline            Status     DuracaoSeg    Mensagem
+Pipeline            Status     DuracaoMs     Mensagem
 ------------------  ---------  ------------  ----------
 pl_onprem_para_raw  Succeeded  57420
-Pipeline            Status     DuracaoSeg    Mensagem
+Pipeline            Status     DuracaoMs     Mensagem
 ------------------  ---------  ------------  ----------
 pl_raw_para_bronze  Succeeded  64728
 

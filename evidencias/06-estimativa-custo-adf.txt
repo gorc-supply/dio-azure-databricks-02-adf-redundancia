@@ -1,0 +1,15 @@
+# Estimativa do custo do ADF neste desafio, a partir do billingReference de cada atividade (Monitor do ADF)
+# gerado em 2026-11-30 01:47 UTC | 8 execuções de pipeline | 107 execuções de atividade
+# preços: Azure Retail Prices API, Brazil South, BRL, varejo (evidencias/precos-retail-api.txt)
+
+Orquestração no Azure IR                 91 execuções de atividade   R$ 0.4892
+Orquestração no Self-hosted IR           16 execuções de atividade   R$ 0.1290
+DataMovement em AzureIR              0.1333 DIUHours                 R$ 0.1792
+DataMovement em SelfhostedIR         0.2667 Hours                    R$ 0.1434
+ExternalActivity em AzureIR          0.3667 Hours                    R$ 0.0005
+PipelineActivity em AzureIR          0.4167 Hours                    R$ 0.0112
+
+TOTAL ESTIMADO (ADF)                                                 R$ 0.9525
+
+Não entram aqui: Azure SQL (oferta gratuita: 100.000 vCore-segundos/mês), Storage (alguns MB por algumas horas),
+Key Vault (dezenas de operações), alerta de métrica (1 série monitorada). Custo real: Cost Management no dia seguinte.

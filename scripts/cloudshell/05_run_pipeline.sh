@@ -110,7 +110,7 @@ PY
   for r in "${runs[@]}"; do
     [[ -z "$r" ]] && continue
     az datafactory pipeline-run show -g "$RG_NAME" --factory-name "$ADF_NAME" --run-id "$r" \
-      --query '{pipeline:pipelineName, status:status, duracaoSeg:to_string(durationInMs), mensagem:message}' -o table
+      --query '{pipeline:pipelineName, status:status, duracaoMs:to_string(durationInMs), mensagem:message}' -o table
   done
   echo; echo "Execuções de pipeline usadas no factory até agora:"
   az datafactory pipeline-run query-by-factory -g "$RG_NAME" --factory-name "$ADF_NAME" \

@@ -1,0 +1,8 @@
+# 2026-11-30T01:41:42Z | gerado por 06_cost_report.sh | saída sanitizada
+== Custo real do mês (Cost Management, ActualCost, moeda da conta)
+-- Assinatura, filtrado pela tag desafio=02, por serviço:
+[]
+-- Grupo rg-dio-dbx-dev-brs-002, por serviço:
+[]
+
+Formato das linhas: [custo, serviço, moeda]. Lista vazia = o Cost Management ainda não publicou o consumo.

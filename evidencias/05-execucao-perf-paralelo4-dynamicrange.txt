@@ -1,6 +1,6 @@
 # 2026-11-30T01:34:34Z | gerado por 05_run_pipeline.sh | saída sanitizada
 Rótulo: perf-paralelo4-dynamicrange | pipeline: pl_onprem_para_raw | parâmetros: {"pParallelCopies":4,"pParticionamento":"DynamicRange"} | status: Succeeded
-Pipeline            Status     DuracaoSeg    Mensagem
+Pipeline            Status     DuracaoMs     Mensagem
 ------------------  ---------  ------------  ----------
 pl_onprem_para_raw  Succeeded  62537
 

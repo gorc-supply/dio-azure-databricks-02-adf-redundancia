@@ -1,0 +1,21 @@
+# Azure Retail Prices API (https://prices.azure.com/api/retail/prices), consultada em 29/11/2026, moeda BRL, preço de varejo sem desconto
+
+## Azure Data Factory v2 - Brazil South (produto "Azure Data Factory v2")
+- Cloud Orchestration Activity Run (Azure IR): R$ 5.3758 por 1K execuções de atividade
+- Self Hosted Orchestration Activity Run: R$ 8.0638 por 1K execuções de atividade
+- Cloud Data Movement (Azure IR): R$ 1.3440 por DIU-hora
+- Self Hosted Data Movement: R$ 0.5376 por hora
+- Cloud Pipeline Activity (Lookup, Get Metadata...): R$ 0.0269 por hora
+- Cloud External Pipeline Activity (Stored Procedure...): R$ 0.0013 por hora
+- Inactive Pipeline: R$ 4.3007 por pipeline/mês (cobrado se um pipeline ficar um mês sem execução nem gatilho associado)
+- Azure Managed VNET Data Movement: R$ 1.3440 por hora; Managed VNET Pipeline Activity: R$ 5.3758 por hora (não usado: proibido no desafio)
+- Data Flow General Purpose: R$ 1.5361 por vCore-hora; Compute Optimized: R$ 1.1585 por vCore-hora (não usado: proibido no desafio)
+
+## Storage ADLS Gen2 (namespace hierárquico), camada Hot, armazenamento - Brazil South (1ª faixa)
+- Hot LRS: R$ 0.1774 por 1 GB/Month (Hot LRS Data Stored)
+- Hot ZRS: R$ 0.2188 por 1 GB/Month (Hot ZRS Data Stored)
+- Hot GRS: R$ 0.3494 por 1 GB/Month (Hot GRS Data Stored)
+- Hot RA-GRS: R$ 0.4462 por 1 GB/Month (Hot RA-GRS Data Stored)
+- Hot GZRS: R$ 0.4166 por 1 GB/Month (Hot GZRS Data Stored)
+- Hot RA-GZRS: R$ 0.5172 por 1 GB/Month (Hot RA-GZRS Data Stored)
+

@@ -1,0 +1,25 @@
+# 2026-11-30T01:41:35Z | gerado por 06_cost_report.sh | saída sanitizada
+== Execuções de pipeline no factory adf-dio-dbx-dev-brs-002 (teto do desafio: 10)
+InicioUtc                         Pipeline            Status     DuracaoMs
+--------------------------------  ------------------  ---------  -----------
+2026-11-30T01:22:19.389351+00:00  pl_master           Failed     108139
+2026-11-30T01:22:28.914332+00:00  pl_onprem_para_raw  Failed     93565
+2026-11-30T01:26:39.874740+00:00  pl_onprem_para_raw  Succeeded  64415
+2026-11-30T01:29:08.583249+00:00  pl_master           Succeeded  197950
+2026-11-30T01:29:18.047379+00:00  pl_onprem_para_raw  Succeeded  57420
+2026-11-30T01:30:16.632623+00:00  pl_raw_para_bronze  Succeeded  64728
+2026-11-30T01:33:22.787238+00:00  pl_onprem_para_raw  Succeeded  62537
+2026-11-30T01:34:44.845805+00:00  pl_master           Failed     74297
+
+Total: 8 de 10
+
+== Mensagens das execuções que falharam
+2026-11-30T01:22:19.389351+00:00	pl_master	Operation on target ep_onprem_para_raw failed: Operation on target fe_tabelas failed: Activity failed because an inner activity failed; Inner activity name: fail_copia_raw, Error: Cópia raw falhou para Materiais
+2026-11-30T01:22:28.914332+00:00	pl_onprem_para_raw	Operation on target fe_tabelas failed: Activity failed because an inner activity failed; Inner activity name: fail_copia_raw, Error: Cópia raw falhou para Materiais
+2026-11-30T01:34:44.845805+00:00	pl_master	Operation on target fail_contagem_divergente failed: Contagens divergentes: (teste): divergência forçada por parâmetro para testar a falha proposital e o alerta
+
+== Alertas disparados no grupo (últimos 7 dias)
+Regra                                 Severidade    Condicao    DisparoUtc                    ResolvidoUtc
+------------------------------------  ------------  ----------  ----------------------------  ----------------------------
+alert-adf-falhas-dio-dbx-dev-brs-002  Sev2          Fired       2026-11-30T01:38:25.904689Z
+alert-adf-falhas-dio-dbx-dev-brs-002  Sev2          Resolved    2026-11-30T01:27:20.5397373Z  2026-11-30T01:34:19.3949701Z
