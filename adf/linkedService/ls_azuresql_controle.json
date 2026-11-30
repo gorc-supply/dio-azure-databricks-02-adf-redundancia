@@ -1,0 +1,16 @@
+{
+  "name": "ls_azuresql_controle",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "Azure SQL (oferta gratuita) com o schema etl: tabela de controle e log de execução. Autenticação pela identidade gerenciada do ADF (servidor Entra-only).",
+    "annotations": [ "desafio-02" ],
+    "type": "AzureSqlDatabase",
+    "typeProperties": {
+      "server": "sql-dio-dbx-dev-cus-002.database.windows.net",
+      "database": "sqldb-dio-dbx-dev-cus-002",
+      "encrypt": "mandatory",
+      "trustServerCertificate": false,
+      "authenticationType": "SystemAssignedManagedIdentity"
+    }
+  }
+}

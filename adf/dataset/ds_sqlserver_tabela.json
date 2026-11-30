@@ -1,0 +1,19 @@
+{
+  "name": "ds_sqlserver_tabela",
+  "type": "Microsoft.DataFactory/factories/datasets",
+  "properties": {
+    "description": "Qualquer tabela do SQL Server on-premises. Schema e tabela chegam por parâmetro (vêm da etl.ControleTabelas).",
+    "annotations": [ "desafio-02" ],
+    "linkedServiceName": { "referenceName": "ls_sqlserver_onprem_erp", "type": "LinkedServiceReference" },
+    "parameters": {
+      "schema": { "type": "string", "defaultValue": "dbo" },
+      "tabela": { "type": "string" }
+    },
+    "type": "SqlServerTable",
+    "schema": [],
+    "typeProperties": {
+      "schema": { "value": "@dataset().schema", "type": "Expression" },
+      "table": { "value": "@dataset().tabela", "type": "Expression" }
+    }
+  }
+}

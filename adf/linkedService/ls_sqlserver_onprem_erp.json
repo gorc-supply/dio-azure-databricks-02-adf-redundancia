@@ -1,0 +1,23 @@
+{
+  "name": "ls_sqlserver_onprem_erp",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "SQL Server Express 'on-premises' (ERP de almoxarifado fictício), alcançado pelo Self-hosted IR. Login só de leitura; senha no Key Vault.",
+    "annotations": [ "desafio-02", "on-premises" ],
+    "type": "SqlServer",
+    "typeProperties": {
+      "server": "localhost,1433",
+      "database": "ERP_Almoxarifado",
+      "encrypt": "mandatory",
+      "trustServerCertificate": true,
+      "authenticationType": "SQL",
+      "userName": "adf_leitura",
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "sqlonprem-adf-leitura-senha"
+      }
+    },
+    "connectVia": { "referenceName": "shir-erp-almoxarifado", "type": "IntegrationRuntimeReference" }
+  }
+}

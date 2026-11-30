@@ -105,18 +105,19 @@ BEGIN
 END
 GO
 
--- Linha-resumo da execução do pl_master (sucesso, falha ou divergência)
+-- Linha-resumo da execução do pl_master (sucesso ou divergência). @RunIdPipeline é a execução do master;
+-- @RunIdMaster é o lote validado (igual ao anterior numa carga nova; diferente numa revalidação).
 CREATE OR ALTER PROCEDURE etl.usp_RegistrarMaster
-    @Pipeline VARCHAR(100), @RunIdMaster VARCHAR(64), @Status VARCHAR(20), @Mensagem NVARCHAR(4000) = NULL
+    @Pipeline VARCHAR(100), @RunIdPipeline VARCHAR(64), @RunIdMaster VARCHAR(64), @Status VARCHAR(20), @Mensagem NVARCHAR(4000) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     INSERT INTO etl.LogExecucao (Pipeline, RunIdPipeline, RunIdMaster, Camada, Tabela, LinhasLidas, LinhasGravadas, Status, Mensagem)
-    SELECT @Pipeline, @RunIdMaster, @RunIdMaster, 'master', NULL,
+    SELECT @Pipeline, @RunIdPipeline, @RunIdMaster, 'master', NULL,
            SUM(CASE WHEN Camada = 'raw' THEN LinhasLidas END),
            SUM(CASE WHEN Camada = 'bronze' THEN LinhasGravadas END),
            @Status, LEFT(@Mensagem, 4000)
-    FROM etl.LogExecucao WHERE RunIdMaster = @RunIdMaster AND Camada IN ('raw','bronze');
+    FROM etl.LogExecucao WHERE RunIdMaster = @RunIdMaster AND Camada IN ('raw','bronze') AND Status = 'Sucesso';
 END
 GO
 PRINT 'Schema etl pronto.';

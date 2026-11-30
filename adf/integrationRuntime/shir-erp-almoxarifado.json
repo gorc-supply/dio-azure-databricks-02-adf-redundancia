@@ -1,0 +1,8 @@
+{
+  "name": "shir-erp-almoxarifado",
+  "type": "Microsoft.DataFactory/factories/integrationruntimes",
+  "properties": {
+    "type": "SelfHosted",
+    "description": "Self-hosted IR no PC que simula o ambiente on-premises (SQL Server Express do ERP de almoxarifado)."
+  }
+}

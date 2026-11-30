@@ -1,0 +1,32 @@
+{
+  "name": "ds_lake_delimitado",
+  "type": "Microsoft.DataFactory/factories/datasets",
+  "properties": {
+    "description": "Arquivo texto delimitado no lake. Camada (contêiner), pasta, arquivo, delimitador e codificação chegam por parâmetro: raw usa '|' e UTF-8 (com BOM, padrão da Copy); bronze usa ';' e UTF-8 sem BOM.",
+    "annotations": [ "desafio-02" ],
+    "linkedServiceName": { "referenceName": "ls_adls_lake", "type": "LinkedServiceReference" },
+    "parameters": {
+      "camada": { "type": "string" },
+      "pasta": { "type": "string" },
+      "arquivo": { "type": "string" },
+      "delimitador": { "type": "string", "defaultValue": ";" },
+      "codificacao": { "type": "string", "defaultValue": "UTF-8" }
+    },
+    "type": "DelimitedText",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": { "value": "@dataset().camada", "type": "Expression" },
+        "folderPath": { "value": "@dataset().pasta", "type": "Expression" },
+        "fileName": { "value": "@dataset().arquivo", "type": "Expression" }
+      },
+      "columnDelimiter": { "value": "@dataset().delimitador", "type": "Expression" },
+      "rowDelimiter": "\n",
+      "encodingName": { "value": "@dataset().codificacao", "type": "Expression" },
+      "escapeChar": "\\",
+      "quoteChar": "\"",
+      "firstRowAsHeader": true
+    },
+    "schema": []
+  }
+}

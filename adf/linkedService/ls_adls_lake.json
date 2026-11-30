@@ -1,0 +1,10 @@
+{
+  "name": "ls_adls_lake",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "ADLS Gen2 (contêineres raw e bronze). Identidade gerenciada do ADF com Storage Blob Data Contributor; a chave compartilhada da conta está desligada.",
+    "annotations": [ "desafio-02" ],
+    "type": "AzureBlobFS",
+    "typeProperties": { "url": "https://stdiodbxdevbrs002.dfs.core.windows.net/" }
+  }
+}

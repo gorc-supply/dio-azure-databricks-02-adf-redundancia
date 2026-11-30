@@ -1,0 +1,10 @@
+{
+  "name": "ls_keyvault",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "Key Vault do desafio. O ADF lê segredos com a identidade gerenciada (função Key Vault Secrets User).",
+    "annotations": [ "desafio-02" ],
+    "type": "AzureKeyVault",
+    "typeProperties": { "baseUrl": "https://kv-dio-dbx-dev-brs-002.vault.azure.net/" }
+  }
+}

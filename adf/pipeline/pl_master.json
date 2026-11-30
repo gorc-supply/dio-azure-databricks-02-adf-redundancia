@@ -1,0 +1,251 @@
+{
+  "name": "pl_master",
+  "type": "Microsoft.DataFactory/factories/pipelines",
+  "properties": {
+    "description": "Orquestra on-premises -> raw -> bronze, confere que os arquivos existem e não estão vazios, compara linhas lidas x gravadas (do output de cada Copy, gravado em etl.LogExecucao) e registra o lote. Divergência = falha proposital (e o alerta dispara). Com pSomenteValidar = true, não copia nada: só revalida um lote já carregado (pRunIdLote + pDataLote).",
+    "annotations": [ "desafio-02", "orquestracao" ],
+    "folder": { "name": "desafio-02" },
+    "parameters": {
+      "pSomenteValidar": { "type": "bool", "defaultValue": false },
+      "pRunIdLote": { "type": "string", "defaultValue": "" },
+      "pDataLote": { "type": "string", "defaultValue": "" },
+      "pForcarDivergencia": { "type": "bool", "defaultValue": false }
+    },
+    "variables": {
+      "vLote": { "type": "String" },
+      "vDataCarga": { "type": "String" }
+    },
+    "activities": [
+      {
+        "name": "set_lote",
+        "description": "Lote = run id deste pl_master (carga nova) ou o lote informado (só revalidar).",
+        "type": "SetVariable",
+        "dependsOn": [],
+        "typeProperties": {
+          "variableName": "vLote",
+          "value": { "value": "@if(pipeline().parameters.pSomenteValidar, pipeline().parameters.pRunIdLote, pipeline().RunId)", "type": "Expression" }
+        }
+      },
+      {
+        "name": "set_data_carga",
+        "type": "SetVariable",
+        "dependsOn": [],
+        "typeProperties": {
+          "variableName": "vDataCarga",
+          "value": { "value": "@if(pipeline().parameters.pSomenteValidar, pipeline().parameters.pDataLote, formatDateTime(pipeline().TriggerTime, 'yyyy-MM-dd'))", "type": "Expression" }
+        }
+      },
+      {
+        "name": "if_executar_carga",
+        "description": "Carga nova: on-premises -> raw -> bronze. Pulada quando pSomenteValidar = true.",
+        "type": "IfCondition",
+        "dependsOn": [
+          { "activity": "set_lote", "dependencyConditions": [ "Succeeded" ] },
+          { "activity": "set_data_carga", "dependencyConditions": [ "Succeeded" ] }
+        ],
+        "typeProperties": {
+          "expression": { "value": "@not(pipeline().parameters.pSomenteValidar)", "type": "Expression" },
+          "ifTrueActivities": [
+            {
+              "name": "ep_onprem_para_raw",
+              "type": "ExecutePipeline",
+              "dependsOn": [],
+              "typeProperties": {
+                "pipeline": { "referenceName": "pl_onprem_para_raw", "type": "PipelineReference" },
+                "waitOnCompletion": true,
+                "parameters": {
+                  "pRunIdMaster": { "value": "@variables('vLote')", "type": "Expression" },
+                  "pDataCarga": { "value": "@variables('vDataCarga')", "type": "Expression" }
+                }
+              }
+            },
+            {
+              "name": "ep_raw_para_bronze",
+              "type": "ExecutePipeline",
+              "dependsOn": [ { "activity": "ep_onprem_para_raw", "dependencyConditions": [ "Succeeded" ] } ],
+              "typeProperties": {
+                "pipeline": { "referenceName": "pl_raw_para_bronze", "type": "PipelineReference" },
+                "waitOnCompletion": true,
+                "parameters": {
+                  "pRunIdMaster": { "value": "@variables('vLote')", "type": "Expression" },
+                  "pDataCarga": { "value": "@variables('vDataCarga')", "type": "Expression" }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "lkp_tabelas_ativas",
+        "type": "Lookup",
+        "dependsOn": [ { "activity": "if_executar_carga", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:10:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT TabelaOrigem, NomeBronze FROM etl.ControleTabelas WHERE Ativa = 1 ORDER BY Ordem",
+            "queryTimeout": "00:05:00"
+          },
+          "dataset": { "referenceName": "ds_azuresql_controle", "type": "DatasetReference" },
+          "firstRowOnly": false
+        }
+      },
+      {
+        "name": "fe_validar_arquivos",
+        "description": "Para cada tabela: o .txt da raw (deste lote) e o da bronze existem e têm tamanho > 0?",
+        "type": "ForEach",
+        "dependsOn": [ { "activity": "lkp_tabelas_ativas", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "items": { "value": "@activity('lkp_tabelas_ativas').output.value", "type": "Expression" },
+          "isSequential": false,
+          "batchCount": 4,
+          "activities": [
+            {
+              "name": "gm_arquivo_raw",
+              "type": "GetMetadata",
+              "dependsOn": [],
+              "policy": { "timeout": "0.00:05:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+              "typeProperties": {
+                "dataset": {
+                  "referenceName": "ds_lake_delimitado",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "camada": "raw",
+                    "pasta": { "value": "@concat('erp_almoxarifado/', item().TabelaOrigem, '/ano=', formatDateTime(variables('vDataCarga'), 'yyyy'), '/mes=', formatDateTime(variables('vDataCarga'), 'MM'), '/dia=', formatDateTime(variables('vDataCarga'), 'dd'))", "type": "Expression" },
+                    "arquivo": { "value": "@concat(item().TabelaOrigem, '_', variables('vLote'), '.txt')", "type": "Expression" },
+                    "delimitador": "|"
+                  }
+                },
+                "fieldList": [ "exists", "size" ],
+                "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": false, "enablePartitionDiscovery": false },
+                "formatSettings": { "type": "DelimitedTextReadSettings" }
+              }
+            },
+            {
+              "name": "gm_arquivo_bronze",
+              "type": "GetMetadata",
+              "dependsOn": [],
+              "policy": { "timeout": "0.00:05:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+              "typeProperties": {
+                "dataset": {
+                  "referenceName": "ds_lake_delimitado",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "camada": "bronze",
+                    "pasta": { "value": "@concat('erp_almoxarifado/', item().NomeBronze)", "type": "Expression" },
+                    "arquivo": { "value": "@concat(item().NomeBronze, '.txt')", "type": "Expression" },
+                    "delimitador": ";"
+                  }
+                },
+                "fieldList": [ "exists", "size" ],
+                "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": false, "enablePartitionDiscovery": false },
+                "formatSettings": { "type": "DelimitedTextReadSettings" }
+              }
+            },
+            {
+              "name": "if_arquivos_ok",
+              "type": "IfCondition",
+              "dependsOn": [
+                { "activity": "gm_arquivo_raw", "dependencyConditions": [ "Succeeded" ] },
+                { "activity": "gm_arquivo_bronze", "dependencyConditions": [ "Succeeded" ] }
+              ],
+              "typeProperties": {
+                "expression": {
+                  "value": "@and(and(activity('gm_arquivo_raw').output.exists, greater(coalesce(activity('gm_arquivo_raw').output?.size, 0), 0)), and(activity('gm_arquivo_bronze').output.exists, greater(coalesce(activity('gm_arquivo_bronze').output?.size, 0), 0)))",
+                  "type": "Expression"
+                },
+                "ifFalseActivities": [
+                  {
+                    "name": "fail_arquivo_ausente_ou_vazio",
+                    "type": "Fail",
+                    "dependsOn": [],
+                    "typeProperties": {
+                      "message": { "value": "@concat('Arquivo ausente ou vazio para ', item().TabelaOrigem, ' (raw existe=', string(activity('gm_arquivo_raw').output.exists), ', bronze existe=', string(activity('gm_arquivo_bronze').output.exists), ')')", "type": "Expression" },
+                      "errorCode": "ARQUIVO_AUSENTE_OU_VAZIO"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "lkp_validar_contagens",
+        "description": "etl.usp_ValidarCarga compara, por tabela, linhas lidas x gravadas na raw e na bronze e raw gravado x bronze lido.",
+        "type": "Lookup",
+        "dependsOn": [ { "activity": "fe_validar_arquivos", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:05:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_ValidarCarga",
+            "storedProcedureParameters": {
+              "RunIdMaster": { "type": "String", "value": { "value": "@variables('vLote')", "type": "Expression" } },
+              "ForcarDivergencia": { "type": "Boolean", "value": { "value": "@pipeline().parameters.pForcarDivergencia", "type": "Expression" } }
+            },
+            "queryTimeout": "00:05:00"
+          },
+          "dataset": { "referenceName": "ds_azuresql_controle", "type": "DatasetReference" },
+          "firstRowOnly": true
+        }
+      },
+      {
+        "name": "if_contagens_divergentes",
+        "type": "IfCondition",
+        "dependsOn": [ { "activity": "lkp_validar_contagens", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "expression": { "value": "@greater(int(activity('lkp_validar_contagens').output.firstRow.Divergencias), 0)", "type": "Expression" },
+          "ifTrueActivities": [
+            {
+              "name": "sp_log_master_divergente",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [],
+              "policy": { "timeout": "0.00:05:00", "retry": 2, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+              "linkedServiceName": { "referenceName": "ls_azuresql_controle", "type": "LinkedServiceReference" },
+              "typeProperties": {
+                "storedProcedureName": "etl.usp_RegistrarMaster",
+                "storedProcedureParameters": {
+                  "Pipeline": { "value": { "value": "@pipeline().Pipeline", "type": "Expression" }, "type": "String" },
+                  "RunIdPipeline": { "value": { "value": "@pipeline().RunId", "type": "Expression" }, "type": "String" },
+                  "RunIdMaster": { "value": { "value": "@variables('vLote')", "type": "Expression" }, "type": "String" },
+                  "Status": { "value": "Divergente", "type": "String" },
+                  "Mensagem": { "value": { "value": "@activity('lkp_validar_contagens').output.firstRow.Detalhe", "type": "Expression" }, "type": "String" }
+                }
+              }
+            },
+            {
+              "name": "fail_contagem_divergente",
+              "description": "Falha proposital: o pipeline fica vermelho e a métrica PipelineFailedRuns aciona o alerta.",
+              "type": "Fail",
+              "dependsOn": [ { "activity": "sp_log_master_divergente", "dependencyConditions": [ "Completed" ] } ],
+              "typeProperties": {
+                "message": { "value": "@concat('Contagens divergentes: ', activity('lkp_validar_contagens').output.firstRow.Detalhe)", "type": "Expression" },
+                "errorCode": "DIVERGENCIA_CONTAGEM"
+              }
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "name": "sp_log_master_sucesso",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [],
+              "policy": { "timeout": "0.00:05:00", "retry": 2, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+              "linkedServiceName": { "referenceName": "ls_azuresql_controle", "type": "LinkedServiceReference" },
+              "typeProperties": {
+                "storedProcedureName": "etl.usp_RegistrarMaster",
+                "storedProcedureParameters": {
+                  "Pipeline": { "value": { "value": "@pipeline().Pipeline", "type": "Expression" }, "type": "String" },
+                  "RunIdPipeline": { "value": { "value": "@pipeline().RunId", "type": "Expression" }, "type": "String" },
+                  "RunIdMaster": { "value": { "value": "@variables('vLote')", "type": "Expression" }, "type": "String" },
+                  "Status": { "value": "Sucesso", "type": "String" },
+                  "Mensagem": { "value": { "value": "@activity('lkp_validar_contagens').output.firstRow.Detalhe", "type": "Expression" }, "type": "String" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

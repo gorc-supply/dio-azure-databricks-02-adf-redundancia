@@ -1,0 +1,12 @@
+{
+  "name": "ds_azuresql_controle",
+  "type": "Microsoft.DataFactory/factories/datasets",
+  "properties": {
+    "description": "Banco de controle (Azure SQL). Os Lookups usam consulta ou procedure; a tabela aqui é só a referência padrão.",
+    "annotations": [ "desafio-02" ],
+    "linkedServiceName": { "referenceName": "ls_azuresql_controle", "type": "LinkedServiceReference" },
+    "type": "AzureSqlTable",
+    "schema": [],
+    "typeProperties": { "schema": "etl", "table": "ControleTabelas" }
+  }
+}

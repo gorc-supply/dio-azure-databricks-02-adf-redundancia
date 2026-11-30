@@ -1,0 +1,152 @@
+{
+  "name": "pl_raw_para_bronze",
+  "type": "Microsoft.DataFactory/factories/pipelines",
+  "properties": {
+    "description": "Copia o arquivo raw do lote para bronze/erp_almoxarifado/<nome_bronze>/<nome_bronze>.txt padronizado: UTF-8 sem BOM, ';', cabeçalho, colunas em snake_case, tipos convertidos pelo mapeamento da etl.ControleTabelas e 3 colunas de linhagem. Sem Data Flow: só atividade Copy no Azure IR.",
+    "annotations": [ "desafio-02", "camada-bronze" ],
+    "folder": { "name": "desafio-02" },
+    "parameters": {
+      "pRunIdMaster": { "type": "string" },
+      "pDataCarga": { "type": "string" }
+    },
+    "activities": [
+      {
+        "name": "lkp_tabelas_ativas",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": { "timeout": "0.00:10:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT TabelaOrigem, NomeBronze, MapeamentoBronze FROM etl.ControleTabelas WHERE Ativa = 1 ORDER BY Ordem",
+            "queryTimeout": "00:05:00"
+          },
+          "dataset": { "referenceName": "ds_azuresql_controle", "type": "DatasetReference" },
+          "firstRowOnly": false
+        }
+      },
+      {
+        "name": "fe_tabelas",
+        "type": "ForEach",
+        "dependsOn": [ { "activity": "lkp_tabelas_ativas", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "items": { "value": "@activity('lkp_tabelas_ativas').output.value", "type": "Expression" },
+          "isSequential": false,
+          "batchCount": 4,
+          "activities": [
+            {
+              "name": "cp_raw_para_bronze",
+              "userProperties": [ { "name": "tabela", "value": "@item().TabelaOrigem" } ],
+              "description": "Mapeamento dinâmico (@json(item().MapeamentoBronze)): renomeia e converte tipos. Número ou data que não converte derruba a cópia.",
+              "type": "Copy",
+              "dependsOn": [],
+              "policy": { "timeout": "0.00:30:00", "retry": 0, "secureOutput": false, "secureInput": false },
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "additionalColumns": [
+                    { "name": "_run_id", "value": { "value": "@pipeline().parameters.pRunIdMaster", "type": "Expression" } },
+                    { "name": "_carregado_em_utc", "value": { "value": "@formatDateTime(utcNow(), 'yyyy-MM-dd HH:mm:ss')", "type": "Expression" } },
+                    { "name": "_arquivo_raw", "value": "$$FILEPATH" }
+                  ],
+                  "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": false, "enablePartitionDiscovery": false },
+                  "formatSettings": { "type": "DelimitedTextReadSettings" }
+                },
+                "sink": {
+                  "type": "DelimitedTextSink",
+                  "storeSettings": { "type": "AzureBlobFSWriteSettings" },
+                  "formatSettings": { "type": "DelimitedTextWriteSettings", "fileExtension": ".txt" }
+                },
+                "enableStaging": false,
+                "dataIntegrationUnits": 2,
+                "translator": { "value": "@json(item().MapeamentoBronze)", "type": "Expression" }
+              },
+              "inputs": [
+                {
+                  "referenceName": "ds_lake_delimitado",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "camada": "raw",
+                    "pasta": { "value": "@concat('erp_almoxarifado/', item().TabelaOrigem, '/ano=', formatDateTime(pipeline().parameters.pDataCarga, 'yyyy'), '/mes=', formatDateTime(pipeline().parameters.pDataCarga, 'MM'), '/dia=', formatDateTime(pipeline().parameters.pDataCarga, 'dd'))", "type": "Expression" },
+                    "arquivo": { "value": "@concat(item().TabelaOrigem, '_', pipeline().parameters.pRunIdMaster, '.txt')", "type": "Expression" },
+                    "delimitador": "|"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "ds_lake_delimitado",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "camada": "bronze",
+                    "pasta": { "value": "@concat('erp_almoxarifado/', item().NomeBronze)", "type": "Expression" },
+                    "arquivo": { "value": "@concat(item().NomeBronze, '.txt')", "type": "Expression" },
+                    "delimitador": ";",
+                    "codificacao": "UTF-8 without BOM"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "sp_log_bronze_sucesso",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [ { "activity": "cp_raw_para_bronze", "dependencyConditions": [ "Succeeded" ] } ],
+              "policy": { "timeout": "0.00:05:00", "retry": 2, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+              "linkedServiceName": { "referenceName": "ls_azuresql_controle", "type": "LinkedServiceReference" },
+              "typeProperties": {
+                "storedProcedureName": "etl.usp_RegistrarCopia",
+                "storedProcedureParameters": {
+                  "Pipeline": { "value": { "value": "@pipeline().Pipeline", "type": "Expression" }, "type": "String" },
+                  "RunIdPipeline": { "value": { "value": "@pipeline().RunId", "type": "Expression" }, "type": "String" },
+                  "RunIdMaster": { "value": { "value": "@pipeline().parameters.pRunIdMaster", "type": "Expression" }, "type": "String" },
+                  "Camada": { "value": "bronze", "type": "String" },
+                  "Tabela": { "value": { "value": "@item().TabelaOrigem", "type": "Expression" }, "type": "String" },
+                  "LinhasLidas": { "value": { "value": "@activity('cp_raw_para_bronze').output?.rowsRead", "type": "Expression" }, "type": "Int64" },
+                  "LinhasGravadas": { "value": { "value": "@activity('cp_raw_para_bronze').output?.rowsCopied", "type": "Expression" }, "type": "Int64" },
+                  "BytesLidos": { "value": { "value": "@activity('cp_raw_para_bronze').output?.dataRead", "type": "Expression" }, "type": "Int64" },
+                  "BytesGravados": { "value": { "value": "@activity('cp_raw_para_bronze').output?.dataWritten", "type": "Expression" }, "type": "Int64" },
+                  "DuracaoSeg": { "value": { "value": "@activity('cp_raw_para_bronze').output?.copyDuration", "type": "Expression" }, "type": "Int32" },
+                  "ThroughputKBps": { "value": { "value": "@activity('cp_raw_para_bronze').output?.throughput", "type": "Expression" }, "type": "Decimal" },
+                  "ParallelCopies": { "value": { "value": "@activity('cp_raw_para_bronze').output?.usedParallelCopies", "type": "Expression" }, "type": "Int32" },
+                  "FilaSeg": { "value": { "value": "@activity('cp_raw_para_bronze').output?.executionDetails[0]?.detailedDurations?.queuingDuration", "type": "Expression" }, "type": "Int32" },
+                  "TransferenciaSeg": { "value": { "value": "@activity('cp_raw_para_bronze').output?.executionDetails[0]?.detailedDurations?.transferDuration", "type": "Expression" }, "type": "Int32" },
+                  "Status": { "value": "Sucesso", "type": "String" },
+                  "Mensagem": { "value": { "value": "@concat('DIU usadas=', string(activity('cp_raw_para_bronze').output?.usedDataIntegrationUnits))", "type": "Expression" }, "type": "String" },
+                  "Arquivo": { "value": { "value": "@concat('bronze/erp_almoxarifado/', item().NomeBronze, '/', item().NomeBronze, '.txt')", "type": "Expression" }, "type": "String" }
+                }
+              }
+            },
+            {
+              "name": "sp_log_bronze_falha",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [ { "activity": "cp_raw_para_bronze", "dependencyConditions": [ "Failed" ] } ],
+              "policy": { "timeout": "0.00:05:00", "retry": 2, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+              "linkedServiceName": { "referenceName": "ls_azuresql_controle", "type": "LinkedServiceReference" },
+              "typeProperties": {
+                "storedProcedureName": "etl.usp_RegistrarCopia",
+                "storedProcedureParameters": {
+                  "Pipeline": { "value": { "value": "@pipeline().Pipeline", "type": "Expression" }, "type": "String" },
+                  "RunIdPipeline": { "value": { "value": "@pipeline().RunId", "type": "Expression" }, "type": "String" },
+                  "RunIdMaster": { "value": { "value": "@pipeline().parameters.pRunIdMaster", "type": "Expression" }, "type": "String" },
+                  "Camada": { "value": "bronze", "type": "String" },
+                  "Tabela": { "value": { "value": "@item().TabelaOrigem", "type": "Expression" }, "type": "String" },
+                  "Status": { "value": "Falha", "type": "String" },
+                  "Mensagem": { "value": { "value": "@activity('cp_raw_para_bronze').error?.message", "type": "Expression" }, "type": "String" }
+                }
+              }
+            },
+            {
+              "name": "fail_copia_bronze",
+              "type": "Fail",
+              "dependsOn": [ { "activity": "sp_log_bronze_falha", "dependencyConditions": [ "Completed" ] } ],
+              "typeProperties": {
+                "message": { "value": "@concat('Cópia bronze falhou para ', item().TabelaOrigem)", "type": "Expression" },
+                "errorCode": "COPIA_BRONZE_FALHOU"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
