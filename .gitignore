@@ -1,0 +1,43 @@
+# Prompts de trabalho (locais, não vão para o GitHub)
+Prompt2.md
+PROMPT.md
+PROMPT-PRINTS.md
+
+# Parâmetros reais e variáveis de ambiente (contêm e-mail e IDs)
+*.parameters.local.json
+*.local.json
+.env
+.env.*
+!.env.example
+
+# Dados sintéticos gerados (recriáveis com onprem/data/generate.py, semente fixa)
+onprem/data/out/
+
+# Saídas brutas (não sanitizadas) dos scripts
+evidencias/raw/
+*.raw.json
+*.raw.txt
+
+# Perfil de navegador / sessões
+.playwright/
+playwright-profile/
+storageState*.json
+*.har
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.log
+
+# Resultado local da última captura
+tools/screenshots/_ultimo-resultado.json
+images/_*.svg
+images/*.ocr.png
