@@ -67,10 +67,10 @@ def main() -> int:
     ap.add_argument("--only")
     args = ap.parse_args()
     ctx = c.load_context()
-    pngs = sorted(c.IMAGES.glob("[0-9][0-9]-*.png"))
+    pngs = sorted(c.IMAGES.glob("[0-9][0-9]*-*.png"))
     if args.only:
         keys = args.only.split(",")
-        pngs = [p for p in pngs if p.name[:2] in keys]
+        pngs = [p for p in pngs if p.name.split("-")[0] in keys]
     ok = True
     rows = []
     for png in pngs:

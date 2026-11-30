@@ -23,7 +23,7 @@ Data: 30/11/2026 (UTC). Cada print passou por três camadas:
 | `13-azure-sql-log.png` | refeito | OK | OK | a base gratuita estava em pausa automática e o editor novo exige "Nova consulta"; o script agora acorda o banco antes. Regra de firewall temporária criada e removida pelo próprio script (conferido depois: só `AllowAllWindowsAzureIps`) |
 | `14-sql-onprem.png` | capturado | OK | OK | render da saída real do `sqlcmd` |
 | `15-cloud-shell.png` | capturado | OK | OK | sessão efêmera; o repositório público foi clonado e o `01_setup.sh` rodou de lá |
-| `16-limpeza.png` | depois da limpeza | | | ver abaixo |
-| `16b-budget-assinatura.png` | depois da limpeza | | | ver abaixo |
+| `16-limpeza.png` | capturado depois da limpeza | OK | OK | "Não há grupos de recursos para exibir"; domínio do diretório mascarado (`********.onmicrosoft.com`) |
+| `16b-budget-assinatura.png` | capturado depois da limpeza | OK | OK | budget da assinatura (R$ 25) e dois budgets órfãos de escopo de grupo (Desafios 1 e 2), sem custo; ID da assinatura mascarado |
 
-**Resultado: nenhum dado sensível encontrado nos prints 01 a 15**, nem na conferência visual nem no OCR.
+**Resultado: nenhum dado sensível encontrado nos prints 01 a 16b**, nem na conferência visual nem no OCR.

@@ -1,0 +1,30 @@
+# 2026-11-30T03:06:03Z | gerado por 99_cleanup.sh | saída sanitizada
+== Nós do Self-hosted IR antes da limpeza
+No               Estado
+---------------  --------
+DESKTOP-VDM9QCM  Online
+Nó 'DESKTOP-VDM9QCM' removido do IR shir-erp-almoxarifado
+
+== Apagando o grupo rg-dio-dbx-dev-brs-002 (aguardando terminar)
+az group exists -n rg-dio-dbx-dev-brs-002 -> false
+
+== Grupos de recursos restantes na assinatura
+
+
+== Budget permanente da assinatura (deve continuar existindo)
+{
+  "nome": "budget-dio-dbx-sub-glb-000",
+  "periodo": "Monthly",
+  "valor": 25.0
+}
+
+== Key Vault em exclusão reversível (soft delete de 7 dias, sem custo)
+Nome                    PurgaAgendada
+----------------------  -------------------------
+kv-dio-dbx-dev-brs-002  2026-12-07T03:06:31+00:00
+
+== Parte local (onprem/ir/stop-ir.ps1, via scripts/powershell/00_local_onprem.ps1 -Etapa parar-ir)
+dmgcmd -Stop terminou com código 0
+Serviço DIAHostService (Integration Runtime Service): Stopped, inicialização Manual
+SQL Server Express continua instalado: Running (Automatic)
+Instalados e parados/disponíveis para os próximos desafios: Self-hosted IR 5.72 (serviço parado, Manual), SQL Server 2022 Express (SQLEXPRESS), go-sqlcmd 1.10.

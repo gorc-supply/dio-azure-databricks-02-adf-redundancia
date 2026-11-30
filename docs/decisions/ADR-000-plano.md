@@ -58,3 +58,7 @@ A carga incremental (bônus) fica **desenhada** (coluna `DataAtualizacao` indexa
 
 - Antes de disparar qualquer execução, os artefatos são implantados e conferidos por leitura (`az datafactory pipeline show`) e pelo "Validar tudo" do Studio.
 - O custo esperado é de centavos: a cópia no Self-hosted IR é cobrada por hora de movimentação (fracionada por minuto) e a cópia raw → bronze roda no Azure IR com 2 DIU. Detalhes em [docs/custos.md](../custos.md).
+
+## Resultado (30/11/2026)
+
+O orçamento de execuções mudou depois da primeira falha (ver [ADR-002, item 9](ADR-002-decisoes-tecnicas.md)): **8 de 10 usadas**, 2 de reserva. A linha de base do experimento rodou como execução avulsa e também dentro do `pl_master`, e a falha proposital passou a custar 1 execução com o modo "só revalidar". Todas as fases foram concluídas no mesmo dia; o grupo foi apagado às 03h06 UTC de 30/11/2026 ([evidencias/99-limpeza.txt](../../evidencias/99-limpeza.txt)).

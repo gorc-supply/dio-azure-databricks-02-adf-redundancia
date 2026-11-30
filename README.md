@@ -274,7 +274,7 @@ Deixei o Self-hosted IR e o SQL Server Express **instalados** (parados, não cus
 *Depois da limpeza: o grupo do Desafio 2 não aparece mais na lista.*
 
 ![Budget permanente da assinatura](images/16b-budget-assinatura.png)
-*O budget permanente da assinatura (R$ 25/mês) continua de vigia para os próximos desafios.*
+*O budget permanente da assinatura (R$ 25/mês) continua de vigia. Os outros dois são budgets de escopo de grupo (Desafio 1, R$ 10, e Desafio 2, R$ 15): o Azure não os apaga junto com o grupo. Não custam nada; a remoção ficou como pendência opcional.*
 
 ## Estrutura do repositório
 
