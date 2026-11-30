@@ -35,7 +35,7 @@ for src_name in staged tracked; do
 done
 
 # Arquivos que nunca podem ser rastreados
-if git ls-files | grep -E '(PROMPT\.md|PROMPT-PRINTS\.md|\.local\.json$|(^|/)\.env$)'; then
+if git ls-files | grep -iE '(PROMPT2?\.md|PROMPT-PRINTS\.md|onprem/data/out/|\.local\.json$|(^|/)\.env$)'; then
   echo "ALERTA: arquivo proibido rastreado (ver acima)"; found=1
 fi
 
