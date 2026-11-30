@@ -1,5 +1,7 @@
 # Redundância de arquivos com Azure Data Factory: do SQL Server local ao Data Lake
 
+> **Série DIO Azure Databricks:** [1 · custos](https://github.com/gorc-supply/dio-azure-databricks-01-adf-custos) · **2 · redundância** (este) · [3 · notebooks e DevOps](https://github.com/gorc-supply/dio-azure-databricks-03-notebooks-devops) · [4 · ADF no Azure DevOps](https://github.com/gorc-supply/dio-azure-databricks-04-adf-devops)
+
 DIO · Azure Databricks · Desafio 2
 
 > **In English.** Second challenge of a DIO series on Azure Databricks. I simulated a warehouse ERP on a local SQL Server (my own PC), connected it to Azure Data Factory through a Self-hosted Integration Runtime and built three metadata-driven pipelines that copy every table into an ADLS Gen2 lake as `.txt` files, first as a faithful raw copy partitioned by date and then as a standardized bronze layer, with row-count validation, an audit log in a free-tier Azure SQL Database, a deliberate failure that fires an alert, and a small performance experiment. Everything is code (ARM, ADF JSON, Bash, PowerShell, T-SQL) and was deployed, run and torn down on the same day, for about R$ 1 of trial credit.
