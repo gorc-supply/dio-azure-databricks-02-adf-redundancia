@@ -1,4 +1,4 @@
-# 2026-11-30T01:14:15Z | gerado por 03_azure_sql.sh | saída sanitizada
+# 2026-11-30T01:26:03Z | gerado por 03_azure_sql.sh | saída sanitizada
 == 01_schema_etl.sql
 Schema etl pronto.
 

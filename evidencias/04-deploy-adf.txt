@@ -1,0 +1,39 @@
+# 2026-11-30T01:28:39Z | gerado por 04_deploy_adf.sh | saída sanitizada
+== Implantação dos artefatos (adf/ -> factory adf-dio-dbx-dev-brs-002, modo live)
+  integrationRuntimes shir-erp-almoxarifado
+  linkedservices   ls_keyvault
+  linkedservices   ls_adls_lake
+  linkedservices   ls_azuresql_controle
+  linkedservices   ls_sqlserver_onprem_erp
+  datasets         ds_azuresql_controle
+  datasets         ds_lake_delimitado
+  datasets         ds_sqlserver_tabela
+  pipelines        pl_onprem_para_raw
+  pipelines        pl_raw_para_bronze
+  pipelines        pl_master
+
+== Conferência: o que está publicado no factory
+-- linkedservices
+Nome                     Tipo              Atividades
+-----------------------  ----------------  ------------
+ls_keyvault              AzureKeyVault     0
+ls_adls_lake             AzureBlobFS       0
+ls_azuresql_controle     AzureSqlDatabase  0
+ls_sqlserver_onprem_erp  SqlServer         0
+-- datasets
+Nome                  Tipo            Atividades
+--------------------  --------------  ------------
+ds_azuresql_controle  AzureSqlTable   0
+ds_lake_delimitado    DelimitedText   0
+ds_sqlserver_tabela   SqlServerTable  0
+-- pipelines
+Nome                Atividades
+------------------  ------------
+pl_onprem_para_raw  4
+pl_raw_para_bronze  2
+pl_master           7
+
+== Self-hosted IR
+Estado    Versao       Nos
+--------  -----------  -----
+Online    5.72.9813.1  1

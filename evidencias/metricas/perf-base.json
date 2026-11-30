@@ -1,0 +1,188 @@
+{
+  "rotulo": "perf-base",
+  "execucoes": [
+    {
+      "pipeline": "pl_onprem_para_raw",
+      "runId": "175dc3f6~",
+      "status": "Succeeded",
+      "inicio": "2026-11-30T01:26:39.874740+00:00",
+      "fim": "2026-11-30T01:27:44.290056+00:00",
+      "duracaoMs": 64415,
+      "parametros": {
+        "pDataCarga": "",
+        "pParallelCopies": "1",
+        "pParticionamento": "None",
+        "pRunIdMaster": ""
+      },
+      "mensagem": "",
+      "copias": [
+        {
+          "tabela": "Materiais",
+          "origem": "SqlServerSource",
+          "destino": "DelimitedTextSink",
+          "linhasLidas": 400,
+          "linhasGravadas": 400,
+          "bytesLidos": 47986,
+          "bytesGravados": 38272,
+          "duracaoCopiaSeg": 13,
+          "throughputKBps": 23.993,
+          "parallelCopiesUsadas": 1,
+          "diuUsadas": null,
+          "ir": "shir-erp-almoxarifado",
+          "filaSeg": 5,
+          "preCopiaSeg": null,
+          "tempoAtePrimeiroByteSeg": 1,
+          "transferenciaSeg": 2,
+          "duracaoAtividadeMs": 18148,
+          "atividadeRunId": "e3fb758e~"
+        },
+        {
+          "tabela": "Fornecedores",
+          "origem": "SqlServerSource",
+          "destino": "DelimitedTextSink",
+          "linhasLidas": 60,
+          "linhasGravadas": 60,
+          "bytesLidos": 5392,
+          "bytesGravados": 4387,
+          "duracaoCopiaSeg": 13,
+          "throughputKBps": 2.696,
+          "parallelCopiesUsadas": 1,
+          "diuUsadas": null,
+          "ir": "shir-erp-almoxarifado",
+          "filaSeg": 5,
+          "preCopiaSeg": null,
+          "tempoAtePrimeiroByteSeg": 1,
+          "transferenciaSeg": 2,
+          "duracaoAtividadeMs": 18394,
+          "atividadeRunId": "08f60a0b~"
+        },
+        {
+          "tabela": "MovimentosEstoque",
+          "origem": "SqlServerSource",
+          "destino": "DelimitedTextSink",
+          "linhasLidas": 8000,
+          "linhasGravadas": 8000,
+          "bytesLidos": 721032,
+          "bytesGravados": 689647,
+          "duracaoCopiaSeg": 14,
+          "throughputKBps": 240.344,
+          "parallelCopiesUsadas": 1,
+          "diuUsadas": null,
+          "ir": "shir-erp-almoxarifado",
+          "filaSeg": 4,
+          "preCopiaSeg": null,
+          "tempoAtePrimeiroByteSeg": 1,
+          "transferenciaSeg": 3,
+          "duracaoAtividadeMs": 18823,
+          "atividadeRunId": "127a38ac~"
+        },
+        {
+          "tabela": "PedidosCompra",
+          "origem": "SqlServerSource",
+          "destino": "DelimitedTextSink",
+          "linhasLidas": 2925,
+          "linhasGravadas": 2925,
+          "bytesLidos": 257400,
+          "bytesGravados": 294024,
+          "duracaoCopiaSeg": 14,
+          "throughputKBps": 85.8,
+          "parallelCopiesUsadas": 1,
+          "diuUsadas": null,
+          "ir": "shir-erp-almoxarifado",
+          "filaSeg": 4,
+          "preCopiaSeg": null,
+          "tempoAtePrimeiroByteSeg": 1,
+          "transferenciaSeg": 3,
+          "duracaoAtividadeMs": 19330,
+          "atividadeRunId": "43015bd6~"
+        }
+      ],
+      "atividades": [
+        {
+          "nome": "set_run_id_carga",
+          "tipo": "SetVariable",
+          "status": "Succeeded",
+          "duracaoMs": 194,
+          "erro": null
+        },
+        {
+          "nome": "set_data_carga",
+          "tipo": "SetVariable",
+          "status": "Succeeded",
+          "duracaoMs": 162,
+          "erro": null
+        },
+        {
+          "nome": "lkp_tabelas_ativas",
+          "tipo": "Lookup",
+          "status": "Succeeded",
+          "duracaoMs": 11563,
+          "erro": null
+        },
+        {
+          "nome": "fe_tabelas",
+          "tipo": "ForEach",
+          "status": "Succeeded",
+          "duracaoMs": 42752,
+          "erro": null
+        },
+        {
+          "nome": "cp_sql_para_raw",
+          "tipo": "Copy",
+          "status": "Succeeded",
+          "duracaoMs": 18148,
+          "erro": null
+        },
+        {
+          "nome": "cp_sql_para_raw",
+          "tipo": "Copy",
+          "status": "Succeeded",
+          "duracaoMs": 18394,
+          "erro": null
+        },
+        {
+          "nome": "cp_sql_para_raw",
+          "tipo": "Copy",
+          "status": "Succeeded",
+          "duracaoMs": 18823,
+          "erro": null
+        },
+        {
+          "nome": "cp_sql_para_raw",
+          "tipo": "Copy",
+          "status": "Succeeded",
+          "duracaoMs": 19330,
+          "erro": null
+        },
+        {
+          "nome": "sp_log_raw_sucesso",
+          "tipo": "SqlServerStoredProcedure",
+          "status": "Succeeded",
+          "duracaoMs": 19482,
+          "erro": null
+        },
+        {
+          "nome": "sp_log_raw_sucesso",
+          "tipo": "SqlServerStoredProcedure",
+          "status": "Succeeded",
+          "duracaoMs": 17145,
+          "erro": null
+        },
+        {
+          "nome": "sp_log_raw_sucesso",
+          "tipo": "SqlServerStoredProcedure",
+          "status": "Succeeded",
+          "duracaoMs": 15586,
+          "erro": null
+        },
+        {
+          "nome": "sp_log_raw_sucesso",
+          "tipo": "SqlServerStoredProcedure",
+          "status": "Succeeded",
+          "duracaoMs": 16436,
+          "erro": null
+        }
+      ]
+    }
+  ]
+}

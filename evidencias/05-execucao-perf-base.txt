@@ -1,0 +1,8 @@
+# 2026-11-30T01:27:53Z | gerado por 05_run_pipeline.sh | saída sanitizada
+Rótulo: perf-base | pipeline: pl_onprem_para_raw | parâmetros: {"pParallelCopies":1,"pParticionamento":"None"} | status: Succeeded
+Pipeline            Status     DuracaoSeg    Mensagem
+------------------  ---------  ------------  ----------
+pl_onprem_para_raw  Succeeded  64415
+
+Execuções de pipeline usadas no factory até agora:
+3

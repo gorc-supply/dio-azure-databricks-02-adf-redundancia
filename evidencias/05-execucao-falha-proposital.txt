@@ -1,0 +1,8 @@
+# 2026-11-30T01:36:13Z | gerado por 05_run_pipeline.sh | saída sanitizada
+Rótulo: falha-proposital | pipeline: pl_master | parâmetros: {"pSomenteValidar":true,"pRunIdLote":"<guid>","pDataLote":"2026-11-30","pForcarDivergencia":true} | status: Failed
+Pipeline    Status    DuracaoSeg    Mensagem
+----------  --------  ------------  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+pl_master   Failed    74297         Operation on target fail_contagem_divergente failed: Contagens divergentes: (teste): divergência forçada por parâmetro para testar a falha proposital e o alerta
+
+Execuções de pipeline usadas no factory até agora:
+8

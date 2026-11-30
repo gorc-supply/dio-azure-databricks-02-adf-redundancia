@@ -1,0 +1,170 @@
+{
+  "rotulo": "falha-proposital",
+  "execucoes": [
+    {
+      "pipeline": "pl_master",
+      "runId": "3869210f~",
+      "status": "Failed",
+      "inicio": "2026-11-30T01:34:44.845805+00:00",
+      "fim": "2026-11-30T01:35:59.143282+00:00",
+      "duracaoMs": 74297,
+      "parametros": {
+        "pDataLote": "2026-11-30",
+        "pForcarDivergencia": "True",
+        "pRunIdLote": "6ff67061~",
+        "pSomenteValidar": "True"
+      },
+      "mensagem": "Operation on target fail_contagem_divergente failed: Contagens divergentes: (teste): divergência forçada por parâmetro para testar a falha proposital e o alerta",
+      "copias": [],
+      "atividades": [
+        {
+          "nome": "set_lote",
+          "tipo": "SetVariable",
+          "status": "Succeeded",
+          "duracaoMs": 224,
+          "erro": null
+        },
+        {
+          "nome": "set_data_carga",
+          "tipo": "SetVariable",
+          "status": "Succeeded",
+          "duracaoMs": 157,
+          "erro": null
+        },
+        {
+          "nome": "if_executar_carga",
+          "tipo": "IfCondition",
+          "status": "Succeeded",
+          "duracaoMs": 856,
+          "erro": null
+        },
+        {
+          "nome": "lkp_tabelas_ativas",
+          "tipo": "Lookup",
+          "status": "Succeeded",
+          "duracaoMs": 20030,
+          "erro": null
+        },
+        {
+          "nome": "fe_validar_arquivos",
+          "tipo": "ForEach",
+          "status": "Succeeded",
+          "duracaoMs": 18465,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_bronze",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 11338,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_raw",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 11661,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_bronze",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 11822,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_bronze",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 11958,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_raw",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 11536,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_raw",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 11475,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_raw",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 12446,
+          "erro": null
+        },
+        {
+          "nome": "gm_arquivo_bronze",
+          "tipo": "GetMetadata",
+          "status": "Succeeded",
+          "duracaoMs": 13313,
+          "erro": null
+        },
+        {
+          "nome": "if_arquivos_ok",
+          "tipo": "IfCondition",
+          "status": "Succeeded",
+          "duracaoMs": 558,
+          "erro": null
+        },
+        {
+          "nome": "if_arquivos_ok",
+          "tipo": "IfCondition",
+          "status": "Succeeded",
+          "duracaoMs": 486,
+          "erro": null
+        },
+        {
+          "nome": "if_arquivos_ok",
+          "tipo": "IfCondition",
+          "status": "Succeeded",
+          "duracaoMs": 721,
+          "erro": null
+        },
+        {
+          "nome": "if_arquivos_ok",
+          "tipo": "IfCondition",
+          "status": "Succeeded",
+          "duracaoMs": 526,
+          "erro": null
+        },
+        {
+          "nome": "lkp_validar_contagens",
+          "tipo": "Lookup",
+          "status": "Succeeded",
+          "duracaoMs": 13926,
+          "erro": null
+        },
+        {
+          "nome": "if_contagens_divergentes",
+          "tipo": "IfCondition",
+          "status": "Failed",
+          "duracaoMs": 9495,
+          "erro": "Activity failed because an inner activity failed"
+        },
+        {
+          "nome": "sp_log_master_divergente",
+          "tipo": "SqlServerStoredProcedure",
+          "status": "Succeeded",
+          "duracaoMs": 6315,
+          "erro": null
+        },
+        {
+          "nome": "fail_contagem_divergente",
+          "tipo": "Fail",
+          "status": "Failed",
+          "duracaoMs": 229,
+          "erro": "Contagens divergentes: (teste): divergência forçada por parâmetro para testar a falha proposital e o alerta"
+        }
+      ]
+    }
+  ]
+}

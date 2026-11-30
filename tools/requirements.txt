@@ -1,0 +1,5 @@
+# Ambiente Python do projeto (prints, verificação dos prints e gráfico de performance)
+playwright==1.55.0
+Pillow==11.3.0
+rich==14.1.0
+matplotlib==3.10.6
