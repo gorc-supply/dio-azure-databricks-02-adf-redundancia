@@ -126,7 +126,7 @@ A primeira falha foi útil. Mesmo errada, ela provou que o caminho inteiro funci
 *As 8 execuções no Monitor, com as duas falhas (a de configuração e a proposital).*
 
 ![Detalhes de uma atividade Copy](images/10-detalhe-copy.png)
-*Detalhe da cópia de MovimentosEstoque pelo Self-hosted IR: 8.000 linhas lidas e gravadas, throughput, fila e transferência.*
+*Detalhe da cópia de Materiais pelo Self-hosted IR até o ADLS em Brazil South: 400 linhas lidas e gravadas, 1 sessão paralela, 1 s de fila e 3 s de transferência numa cópia de 7 s. O resto é overhead (ver [performance](#performance)).*
 
 ![Contêiner raw com as pastas particionadas](images/11-datalake-raw.png)
 *Raw: um arquivo por lote em `ano=2026/mes=11/dia=30`. Os três arquivos de MovimentosEstoque são as três cargas do dia.*
@@ -278,7 +278,7 @@ Deixei o Self-hosted IR e o SQL Server Express **instalados** (parados, não cus
 
 ## Estrutura do repositório
 
-```
+```text
 onprem/         SQL Server local (instalação, banco, login), gerador de dados, registro e parada do IR
 infra/arm/      template ARM + parâmetros de exemplo
 adf/            linked services, datasets, pipelines e IR em JSON (estrutura do Git do ADF)

@@ -425,37 +425,29 @@ def raw_child_run_id(ctx: dict) -> str:
     raise RuntimeError("execução filha da carga completa não encontrada")
 
 
-def adf_copy_details(page: Page, ctx: dict) -> Path:
+def adf_copy_details(page: Page, ctx: dict, tabela: str = "MovimentosEstoque") -> Path:
     rid = raw_child_run_id(ctx)
     page.goto(adf_studio(ctx, f"monitoring/pipelineruns/{rid}"), wait_until="domcontentloaded")
     settle(page, 10)
     dismiss_popups(page)
-    wait_text(page, r"cp_sql_para_raw", 90)
-    # Passa o mouse na linha da Copy de MovimentosEstoque (ou a primeira Copy) e abre "Details" (ícone de óculos)
-    for f in page.frames:
-        try:
-            rows = f.locator("[role='row']").filter(has_text=re.compile("cp_sql_para_raw"))
-            n = rows.count()
-            alvo = None
-            for i in range(n):
-                if "MovimentosEstoque" in (rows.nth(i).inner_text(timeout=2000) or ""):
-                    alvo = rows.nth(i)
-                    break
-            alvo = alvo or (rows.first if n else None)
-            if alvo is None:
-                continue
-            alvo.hover()
-            time.sleep(1)
-            btn = alvo.get_by_role("button", name=re.compile(r"^(Details|Detalhes)", re.I))
-            if not btn.count():
-                btn = alvo.locator("[aria-label*='Details' i], [title*='Details' i]")
-            if btn.count():
-                btn.first.click(timeout=4000)
-                break
-        except PwError:
-            pass
+    nomes = page.get_by_text("cp_sql_para_raw", exact=True)
+    end = time.time() + 60
+    while time.time() < end and nomes.count() < 4:
+        time.sleep(2)
+    alvo = None
+    for i in range(nomes.count()):
+        linha = nomes.nth(i).locator("xpath=ancestor::*[contains(., 'cp_sql_para_raw')][.//*[contains(text(), '%s')]][1]" % tabela)
+        if linha.count() and linha.first.inner_text(timeout=3000).count("cp_sql_para_raw") == 1:
+            alvo = nomes.nth(i)
+            break
+    alvo = alvo or nomes.first
+    alvo.scroll_into_view_if_needed(timeout=5000)
+    campo = alvo.locator("xpath=ancestor::div[contains(@class,'hover-button-field')][1]")
+    campo.hover()
+    time.sleep(1)
+    campo.locator("[aria-label='Details']").first.click(timeout=5000)
     settle(page, 4)
-    wait_text(page, r"(Throughput|Rows read|Linhas lidas)", 40)
+    wait_text(page, r"(Throughput|Rows read|Data read)", 40)
     return shot(page, ctx, "10-detalhe-copy.png", 48)
 
 
@@ -487,31 +479,51 @@ def sql_query_editor(page: Page, ctx: dict) -> Path:
     az("sql", "server", "firewall-rule", "create", "-g", ctx["rg"], "-s", ctx["sql"], "-n", regra,
        "--start-ip-address", ctx["ip"], "--end-ip-address", ctx["ip"], "-o", "none")
     try:
+        # A base gratuita pausa sozinha após 15 min sem uso: acorda com um SELECT 1 (Entra via az CLI) antes do portal
+        for _ in range(6):
+            r = subprocess.run([SQLCMD, "-S", f"tcp:{ctx['sql']}.database.windows.net,1433", "-d", ctx["db"],
+                                "--authentication-method", "ActiveDirectoryAzCli", "-Q", "SELECT 1", "-b"], capture_output=True)
+            if r.returncode == 0:
+                break
+            log("Banco retomando da pausa automática; nova tentativa em 20 s")
+            time.sleep(20)
         page.goto(portal(f"{ctx['db_id']}/queryEditor"), wait_until="domcontentloaded")
         settle(page, 10)
         dismiss_popups(page)
-        # Entra-only: o editor oferece "Continuar como <conta>" (o nome é mascarado no print)
-        click_text(page, r"^(Continue as|Continuar como)", 40)
-        settle(page, 8)
-        wait_text(page, r"(Query 1|Consulta 1|Run|Executar)", 60)
+        # Entra-only: "Conectar-se como <conta>" (o nome é mascarado no print)
+        for _ in range(4):
+            if visible_text(page, r"^\s*(Nova consulta|New query)\s*$"):
+                break
+            click_text(page, r"^(Conectar-se como|Connect as|Continuar como|Continue as)", 20)
+            settle(page, 12)
+        if not click_text(page, r"^\s*(Nova consulta|New query)\s*$", 20, exact_role="button"):
+            raise RuntimeError("botão Nova consulta não apareceu")
+        settle(page, 6)
         ed = None
-        for f in page.frames:
-            try:
-                m = f.locator(".monaco-editor textarea, .view-lines")
-                if m.count() and m.first.is_visible():
-                    ed = m.first
+        end = time.time() + 40
+        while ed is None and time.time() < end:
+            for f in page.frames:
+                try:
+                    m = f.locator(".monaco-editor .view-lines, .monaco-editor textarea, .cm-content, textarea, [role='textbox']")
+                    for k in range(m.count()):
+                        if m.nth(k).is_visible():
+                            ed = m.nth(k)
+                            break
+                except PwError:
+                    pass
+                if ed is not None:
                     break
-            except PwError:
-                pass
+            time.sleep(1)
         if ed is None:
             raise RuntimeError("editor de consultas não apareceu")
         ed.click()
+        time.sleep(1)
         page.keyboard.press("Control+A")
         page.keyboard.type(QUERY_LOG, delay=5)
-        if not click_text(page, r"^\s*(Run|Executar)\s*$", 10, exact_role="button"):
+        if not click_text(page, r"^\s*(Executar|Run)\s*$", 10, exact_role="button"):
             page.keyboard.press("Control+Enter")
         settle(page, 6)
-        wait_text(page, r"(Query succeeded|Consulta bem-sucedida|succeeded|êxito)", 60)
+        wait_text(page, r"^\s*(Sucesso|Divergente|Falha)\s*$", 90)  # valores da coluna Status na grade de resultado
         return shot(page, ctx, "13-azure-sql-log.png")
     finally:
         az("sql", "server", "firewall-rule", "delete", "-g", ctx["rg"], "-s", ctx["sql"], "-n", regra, "-o", "none")
@@ -527,7 +539,10 @@ def render_terminal(page: Page, ctx: dict, title: str, cmds: list[tuple[str, lis
     for shown, argv in cmds:
         console.print(Text("PS> " + shown, style="bold green"))
         r = subprocess.run(argv, cwd=REPO, capture_output=True)
-        raw = r.stdout.decode("utf-8", errors="replace") or r.stdout.decode("cp1252", errors="replace")
+        try:
+            raw = r.stdout.decode("utf-8")
+        except UnicodeDecodeError:  # az/powershell no Windows podem sair na página de código do console
+            raw = r.stdout.decode("cp1252", errors="replace")
         console.print(Text.from_ansi(raw.rstrip()))
         console.print()
     svg = IMAGES / f"_{name}.svg"
@@ -556,7 +571,7 @@ def sql_onprem(page: Page, ctx: dict) -> Path:
 
 
 def ir_local(page: Page, ctx: dict) -> Path:
-    ps = ("$s = Get-Service DIAHostService; "
+    ps = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; $s = Get-Service DIAHostService; "
           "\"Serviço local: $($s.DisplayName) [$($s.Name)] = $($s.Status) ($($s.StartType))\"; "
           "\"Versão instalada: \" + (Get-ItemProperty 'C:\\Program Files\\Microsoft Integration Runtime\\5.0\\Shared\\diahost.exe').VersionInfo.ProductVersion")
     st = ["az", "datafactory", "integration-runtime", "get-status", "-g", ctx["rg"], "--factory-name", ctx["adf"], "-n", ctx["ir"],
